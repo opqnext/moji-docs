@@ -137,7 +137,17 @@ a:hover { opacity: 0.8; }
   line-height: 1.8;
   font-size: calc(var(--fs, 14px) + 1px);
   color: var(--md-fg);
+  /* 防止超长文本/URL 撑宽内容区导致详情页出现横向滚动条 */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+/* 宽表格在自身内部横向滚动，不撑开页面 */
+.content-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.content-body iframe, .content-body video { max-width: 100%; }
 .content-body h1, .content-body h2, .content-body h3 { color: var(--md-heading); }
 .content-body h1 { font-size: 28px; margin: 24px 0 16px; }
 .content-body h2 { font-size: 22px; margin: 20px 0 12px; border-bottom: 1px solid var(--md-border); padding-bottom: 8px; }
@@ -178,8 +188,13 @@ a:hover { opacity: 0.8; }
 }
 .content-body th { background: var(--md-th-bg); font-weight: 600; }
 .content-body img { max-width: 100%; border-radius: 4px; }
-.content-body pre { position: relative; }
-.content-body pre .code-copy-btn {
+/* 代码块外层容器：复制按钮定位在容器上，不随 pre 内部的横向滚动而移动 */
+.content-body .code-block-wrap {
+  position: relative;
+  margin: 0 0 12px;
+}
+.content-body .code-block-wrap pre { margin: 0; }
+.content-body .code-block-wrap .code-copy-btn {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -194,11 +209,11 @@ a:hover { opacity: 0.8; }
   transition: opacity 0.15s;
   z-index: 2;
 }
-.content-body pre:hover .code-copy-btn,
-.content-body pre:focus-within .code-copy-btn {
+.content-body .code-block-wrap:hover .code-copy-btn,
+.content-body .code-block-wrap:focus-within .code-copy-btn {
   opacity: 1;
 }
-.content-body pre .code-copy-btn:hover {
+.content-body .code-block-wrap .code-copy-btn:hover {
   background: var(--tc, #02af6a);
   color: #fff;
   border-color: var(--tc, #02af6a);

@@ -464,9 +464,16 @@ watch(() => markdownTheme?.value, (val) => {
   loadThemeCss(val || 'default')
 }, { immediate: true })
 
+// 为代码块注入复制按钮：用外层容器包裹 pre，按钮挂在容器上，
+// 这样 pre 内部横向滚动时按钮位置保持不动，且复制内容不会混入按钮文字
 function injectCopyButtons(container: HTMLElement) {
   container.querySelectorAll('pre').forEach(pre => {
-    if (pre.querySelector('.code-copy-btn')) return
+    if (pre.parentElement?.classList.contains('code-block-wrap')) return
+    const wrap = document.createElement('div')
+    wrap.className = 'code-block-wrap'
+    pre.parentNode?.insertBefore(wrap, pre)
+    wrap.appendChild(pre)
+
     const btn = document.createElement('button')
     btn.className = 'code-copy-btn'
     btn.textContent = '复制'
@@ -475,7 +482,7 @@ function injectCopyButtons(container: HTMLElement) {
       btn.textContent = '已复制'
       setTimeout(() => btn.textContent = '复制', 1500)
     })
-    pre.appendChild(btn)
+    wrap.appendChild(btn)
   })
 }
 
@@ -692,6 +699,8 @@ onBeforeUnmount(() => {
 }
 .content {
   flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   height: 100%;
   background: #fff;
